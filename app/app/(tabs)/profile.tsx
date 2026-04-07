@@ -11,8 +11,6 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,64 +18,11 @@ import { getProfile } from '@/services/profiles';
 import { getUserProjects } from '@/services/projects';
 import { Avatar } from '@/components/Avatar';
 import { AppBar } from '@/components/AppBar';
+import { ProjectThumb, THUMB_GAP, thumbStyles } from '@/components/ProjectThumb';
 import { colors, spacing, radius } from '@/constants/Colors';
 import { fonts } from '@/constants/Typography';
 import { formatCount } from '@/utils/format';
 import type { ProfileWithStats, Project } from '@/types/database';
-
-const THUMB_GAP = 2;
-
-// Deterministic gradient from project id
-const GRADIENTS: readonly [string, string][] = [
-  ['#F4845F', '#F7B267'],
-  ['#7B2FBE', '#4A90D9'],
-  ['#2D936C', '#47B5A0'],
-  ['#E07A5F', '#F2CC8F'],
-  ['#D84797', '#F09ABC'],
-  ['#3D5A80', '#98C1D9'],
-  ['#CB4B16', '#F5A623'],
-  ['#7C6AEF', '#C084FC'],
-  ['#0F766E', '#5EEAD4'],
-];
-
-function getGradient(id: string): readonly [string, string] {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash * 31 + id.charCodeAt(i)) | 0;
-  }
-  return GRADIENTS[Math.abs(hash) % GRADIENTS.length];
-}
-
-function ProjectThumb({ project, thumbSize }: { project: Project; thumbSize: number }) {
-  const hasThumbnail = project.thumbnail_url || project.media_url;
-  const imageUri = project.thumbnail_url ?? project.media_url;
-
-  if (hasThumbnail && imageUri) {
-    return (
-      <Pressable style={[styles.thumb, { maxWidth: thumbSize }]}>
-        <Image
-          source={{ uri: imageUri }}
-          style={styles.thumbImage}
-          contentFit="cover"
-          transition={200}
-        />
-      </Pressable>
-    );
-  }
-
-  const grad = getGradient(project.id);
-  return (
-    <Pressable style={[styles.thumb, { maxWidth: thumbSize }]}>
-      <LinearGradient colors={grad as [string, string]} style={styles.thumbGradient}>
-        <View style={styles.thumbUI}>
-          <View style={styles.thumbLine} />
-          <View style={[styles.thumbLine, { width: '45%' }]} />
-          <View style={styles.thumbCircle} />
-        </View>
-      </LinearGradient>
-    </Pressable>
-  );
-}
 
 function EmptyProjects() {
   const router = useRouter();
@@ -215,11 +160,11 @@ export default function ProfileScreen() {
         data={projects}
         keyExtractor={(item) => item.id}
         numColumns={3}
-        renderItem={({ item }) => <ProjectThumb project={item} thumbSize={thumbSize} />}
+        renderItem={({ item }) => <ProjectThumb project={item} thumbSize={thumbSize} onPress={() => router.push(`/project/${item.id}` as any)} />}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={EmptyProjects}
         showsVerticalScrollIndicator={false}
-        columnWrapperStyle={styles.gridRow}
+        columnWrapperStyle={thumbStyles.gridRow}
         contentContainerStyle={styles.gridContainer}
         refreshControl={
           <RefreshControl
@@ -336,42 +281,6 @@ const styles = StyleSheet.create({
   },
   gridContainer: {
     paddingBottom: spacing.lg,
-  },
-  gridRow: {
-    gap: THUMB_GAP,
-    paddingHorizontal: THUMB_GAP,
-  },
-  thumb: {
-    flex: 1,
-    aspectRatio: 1,
-  },
-  thumbImage: {
-    flex: 1,
-    borderRadius: 2,
-  },
-  thumbGradient: {
-    flex: 1,
-    borderRadius: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  thumbUI: {
-    width: '60%',
-    gap: 6,
-    alignItems: 'flex-start',
-  },
-  thumbLine: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.35)',
-    width: '70%',
-  },
-  thumbCircle: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    marginTop: 4,
   },
   // Empty state
   emptyContainer: {
