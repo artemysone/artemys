@@ -1,6 +1,6 @@
 # Artemys — Career Wallet
 
-A blockchain-verifiable professional career wallet that is portable, mobile-first, and built on Base. The user never sees the crypto — they just know the trust is there.
+A blockchain-verifiable professional career wallet that is portable and built on Base — creator-first on the web, identity-first on mobile. The user never sees the crypto — they just know the trust is there.
 
 ## The Problem
 
@@ -72,11 +72,19 @@ Ship the gallery. Nothing else. The core loop: post a project, look good doing i
 - Claude Code integration
 
 ### V1 Tech Stack
-- **Expo** (React Native) — one codebase for iOS, Android, and web
-- **Supabase** — auth, Postgres database, file storage, real-time subscriptions
+- **Next.js** — creator-primary web surface. Signup, project upload, profile editing, public profile pages.
+- **Expo** (React Native) — consumption-primary mobile surface for iOS and Android. Feed, discovery, identity.
+- **Supabase** — shared auth, Postgres database, file storage, real-time subscriptions
 - **Cloudflare** — Stream for video upload/transcoding/playback, R2 for image storage
-- Three services, one framework. Everything else is managed. Ship fast, add complexity later.
+- Two frontends, shared backend. Everything else is managed. Ship fast, add complexity later.
 - Base SDK (OnchainKit) drops into the React ecosystem when it's time for Layer 2.
+
+### Why two frontends
+Builders ship from the desktop. Claude Code, GitHub, the terminal, screen recordings, design files — none of that flows cleanly through a phone. Creating a project post means uploading a demo video, writing a real description, tagging collaborators. That's a desktop job.
+
+Consumption is a phone job. Scrolling the feed, checking who tagged you, showing your profile to someone at a meetup — that's mobile.
+
+So web is creator-primary, mobile is consumption-primary. Same backend, same identity, different surfaces matched to where each job actually happens.
 
 The gallery is the only layer that stands on its own without needing partnerships, institutional buy-in, or a verification network. Someone can sign up, post a demo video, and immediately have something better than what exists today.
 

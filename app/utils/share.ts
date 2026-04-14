@@ -11,11 +11,11 @@ export async function shareProfileWithLink(name: string, handle: string) {
   } catch {}
 }
 
-export async function shareProject(title: string, authorHandle?: string, projectId?: string) {
-  const authorText = authorHandle ? ` by @${authorHandle}` : '';
-  const url = projectId ? `\n${projectUrl(projectId)}` : '';
-
+export async function shareProject(title: string, authorHandle: string, projectId: string) {
   try {
-    await shareMessage(`Check out "${title}"${authorText} on Artemys${url}`, title);
+    await shareMessage(
+      `Check out "${title}" by @${authorHandle} on Artemys\n${projectUrl(authorHandle, projectId)}`,
+      title,
+    );
   } catch {}
 }
