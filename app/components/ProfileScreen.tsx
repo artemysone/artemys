@@ -11,6 +11,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfileData } from '@/hooks/useProfileData';
 import { toggleFollow, getFollowStatus } from '@/services/feed';
+import { useProfileRealtime, type FollowPayload } from '@/lib/realtime';
 import { ProfileView } from '@/components/ProfileView';
 import { AppBar } from '@/components/AppBar';
 import { shareProfileWithLink } from '@/utils/share';
@@ -63,7 +64,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
     : { handle: props.handle };
 
   const {
-    profileData, projects, loading, setLoading,
+    profileData, setProfileData, projects, loading, setLoading,
     refreshing, error, fetchData, refresh,
   } = useProfileData(lookup);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -99,6 +100,39 @@ export function ProfileScreen(props: ProfileScreenProps) {
       setIsFollowing((prev) => !prev);
     });
   }, [user, profileData]);
+
+  const profileUserId = profileData?.id;
+  const currentUserId = user?.id;
+
+  const handleFollowRealtime = useCallback(
+    (payload: FollowPayload) => {
+      if (!profileUserId) return;
+      const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Partial<{ follower_id: string; following_id: string }>;
+      const delta = payload.eventType === 'INSERT' ? 1 : payload.eventType === 'DELETE' ? -1 : 0;
+      if (delta === 0) return;
+
+      const isInbound = row.following_id === profileUserId;
+      const isOutbound = row.follower_id === profileUserId;
+
+      setProfileData((prev) => {
+        if (!prev) return prev;
+        if (isInbound) {
+          return { ...prev, follower_count: Math.max(0, prev.follower_count + delta) };
+        }
+        if (isOutbound) {
+          return { ...prev, following_count: Math.max(0, prev.following_count + delta) };
+        }
+        return prev;
+      });
+
+      if (isInbound && row.follower_id === currentUserId) {
+        setIsFollowing(payload.eventType === 'INSERT');
+      }
+    },
+    [profileUserId, currentUserId, setProfileData],
+  );
+
+  useProfileRealtime(profileUserId, { onFollowChange: handleFollowRealtime });
 
   const handleShare = useCallback(() => {
     if (profileData) shareProfileWithLink(profileData.name, profileData.handle);

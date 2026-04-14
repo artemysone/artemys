@@ -9,6 +9,7 @@ import { CommentComposer } from "@/components/project/CommentComposer";
 import { CommentGate } from "@/components/project/CommentGate";
 import { DeleteCommentButton } from "@/components/project/DeleteCommentButton";
 import { ShareButton } from "@/components/profile/ShareButton";
+import { ProjectRealtimeListener } from "@/components/project/ProjectRealtimeListener";
 import { createClient } from "@/lib/supabase/server";
 import {
   getProjectComments,
@@ -271,6 +272,7 @@ export default async function ProjectDetailPage({
           )}
         </section>
       </div>
+      <ProjectRealtimeListener projectId={project.id} />
     </AppShell>
   );
 }

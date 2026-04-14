@@ -21,7 +21,8 @@ import { getProjectUpdates } from '@/services/projectUpdates';
 import { getProject } from '@/services/projects';
 import { getProjectMedia } from '@/services/projectMedia';
 import { toggleLike, toggleFollow, getFollowStatus } from '@/services/feed';
-import { getComments, addComment, deleteComment } from '@/services/comments';
+import { getComments, addComment, deleteComment, getCommentById } from '@/services/comments';
+import { useProjectRealtime, type LikePayload, type CommentPayload } from '@/lib/realtime';
 import { Avatar } from '@/components/Avatar';
 import { TagChip } from '@/components/TagChip';
 import { MediaCarousel } from '@/components/MediaCarousel';
@@ -100,6 +101,81 @@ export default function ProjectDetailScreen() {
 
   const projectId = project?.id;
   const authorId = project?.profiles?.id;
+  const currentUserId = user?.id;
+
+  const handleLikeRealtime = useCallback(
+    (payload: LikePayload) => {
+      setProject((prev) => {
+        if (!prev) return prev;
+        if (payload.eventType === 'INSERT') {
+          const actorId = (payload.new as Partial<{ user_id: string }>)?.user_id;
+          return {
+            ...prev,
+            like_count: prev.like_count + 1,
+            user_has_liked: actorId === currentUserId ? true : prev.user_has_liked,
+          };
+        }
+        if (payload.eventType === 'DELETE') {
+          const actorId = (payload.old as Partial<{ user_id: string }>)?.user_id;
+          return {
+            ...prev,
+            like_count: Math.max(0, prev.like_count - 1),
+            user_has_liked: actorId === currentUserId ? false : prev.user_has_liked,
+          };
+        }
+        return prev;
+      });
+    },
+    [currentUserId],
+  );
+
+  const handleCommentRealtime = useCallback(
+    async (payload: CommentPayload) => {
+      if (payload.eventType === 'INSERT') {
+        const newRow = payload.new as Partial<{ id: string; user_id: string }>;
+        const newId = newRow?.id;
+        if (!newId) return;
+        if (newRow?.user_id === currentUserId) return;
+        try {
+          const full = await getCommentById(newId);
+          if (!full) return;
+          let appended = false;
+          setComments((prev) => {
+            if (prev.some((c) => c.id === full.id)) return prev;
+            appended = true;
+            return [...prev, full];
+          });
+          if (appended) {
+            setProject((prev) => (prev ? { ...prev, comment_count: prev.comment_count + 1 } : prev));
+          }
+        } catch (err) {
+          console.warn('Failed to hydrate realtime comment:', err);
+        }
+        return;
+      }
+      if (payload.eventType === 'DELETE') {
+        const oldId = (payload.old as Partial<{ id: string }>)?.id;
+        if (!oldId) return;
+        let removed = false;
+        setComments((prev) => {
+          if (!prev.some((c) => c.id === oldId)) return prev;
+          removed = true;
+          return prev.filter((c) => c.id !== oldId);
+        });
+        if (removed) {
+          setProject((prev) =>
+            prev ? { ...prev, comment_count: Math.max(0, prev.comment_count - 1) } : prev,
+          );
+        }
+      }
+    },
+    [currentUserId],
+  );
+
+  useProjectRealtime(projectId, {
+    onLikeChange: handleLikeRealtime,
+    onCommentChange: handleCommentRealtime,
+  });
 
   const handleLike = useCallback(() => {
     if (!user || !projectId) return;

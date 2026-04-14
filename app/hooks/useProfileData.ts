@@ -41,5 +41,5 @@ export function useProfileData(lookup: ProfileLookup) {
     setRefreshing(false);
   }, [fetchData]);
 
-  return { profileData, projects, loading, setLoading, refreshing, error, fetchData, refresh };
+  return { profileData, setProfileData, projects, loading, setLoading, refreshing, error, fetchData, refresh };
 }

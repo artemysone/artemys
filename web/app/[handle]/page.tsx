@@ -6,6 +6,7 @@ import { AppShell, MobileAppBar } from "@/components/app/AppShell";
 import { FollowButton } from "@/components/profile/FollowButton";
 import { ShareButton } from "@/components/profile/ShareButton";
 import { ProjectGrid } from "@/components/profile/ProjectGrid";
+import { ProfileRealtimeListener } from "@/components/profile/ProfileRealtimeListener";
 import { formatCount } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -156,6 +157,7 @@ export default async function ProfilePage({ params }: { params: Params }) {
         ownerHandle={profile.handle}
         isOwnProfile={isOwnProfile}
       />
+      <ProfileRealtimeListener userId={profile.id} />
     </AppShell>
   );
 }

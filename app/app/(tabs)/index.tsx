@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { getFeed, getDiscoverFeed, toggleLike, toggleFollow } from '@/services/feed';
+import { useFeedRealtime, type LikePayload, type CommentPayload } from '@/lib/realtime';
 import { AppBar } from '@/components/AppBar';
 import { ProjectCard } from '@/components/ProjectCard';
 import { ErrorState } from '@/components/ErrorState';
@@ -184,6 +185,57 @@ export default function FeedScreen() {
   const handleShare = useCallback(async (project: FeedItem) => {
     await shareProject(project.title, project.profiles.handle, project.id);
   }, []);
+
+  const currentUserId = user?.id;
+  const projectIds = useMemo(() => items.map((i) => i.id), [items]);
+
+  const handleLikeRealtime = useCallback(
+    (payload: LikePayload) => {
+      const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Partial<{ user_id: string; project_id: string }>;
+      const pid = row.project_id;
+      const actorId = row.user_id;
+      if (!pid) return;
+      const delta = payload.eventType === 'INSERT' ? 1 : payload.eventType === 'DELETE' ? -1 : 0;
+      if (delta === 0) return;
+      setItems((prev) =>
+        prev.map((item) => {
+          if (item.id !== pid) return item;
+          const patched: FeedItem = {
+            ...item,
+            like_count: Math.max(0, item.like_count + delta),
+          };
+          if (actorId === currentUserId) {
+            patched.user_has_liked = delta === 1;
+          }
+          return patched;
+        }),
+      );
+    },
+    [currentUserId],
+  );
+
+  const handleCommentRealtime = useCallback(
+    (payload: CommentPayload) => {
+      const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Partial<{ project_id: string }>;
+      const pid = row.project_id;
+      if (!pid) return;
+      const delta = payload.eventType === 'INSERT' ? 1 : payload.eventType === 'DELETE' ? -1 : 0;
+      if (delta === 0) return;
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === pid
+            ? { ...item, comment_count: Math.max(0, item.comment_count + delta) }
+            : item,
+        ),
+      );
+    },
+    [],
+  );
+
+  useFeedRealtime(projectIds, {
+    onLikeChange: handleLikeRealtime,
+    onCommentChange: handleCommentRealtime,
+  });
 
   const renderItem = useCallback(
     ({ item }: { item: FeedItem }) => (

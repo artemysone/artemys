@@ -12,6 +12,16 @@ export async function getComments(projectId: string): Promise<CommentWithProfile
   return (data ?? []) as CommentWithProfile[];
 }
 
+export async function getCommentById(commentId: string): Promise<CommentWithProfile | null> {
+  const { data, error } = await supabase
+    .from('comments')
+    .select('*, profiles(*)')
+    .eq('id', commentId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as CommentWithProfile | null;
+}
+
 export async function addComment(
   userId: string,
   projectId: string,
