@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artemys Native Web Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Corinthia:wght@400;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --input: #faf8f5;
+      --cream: #faf7f2;
+      --text-primary: #2d2a26;
+      --text-secondary: #8c8580;
+      --text-tertiary: #b8b0a8;
+      --accent: #e07a5f;
+      --accent-hover: #d06a4f;
+      --accent-soft: rgba(224, 122, 95, 0.08);
+      --gold: #f2cc8f;
+      --ink: #1f1b16;
+      --verified: #0d9488;
+      --liked: #e25555;
+      --border: #e8e2d9;
+      --border-light: #f0ebe3;
+      --shadow: 0 42px 120px rgba(31, 27, 22, 0.2);
+      --font-display: "Bricolage Grotesque", sans-serif;
+      --font-serif: "Source Serif 4", serif;
+      --font-body: "DM Sans", sans-serif;
+      --font-script: "Corinthia", cursive;
+      --phone-width: 390px;
+      --phone-height: 844px;
+      --status-height: 54px;
+      --tab-height: 80px;
+      --screen-radius: 44px;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(242, 204, 143, 0.45), transparent 28%),
+        radial-gradient(circle at 82% 16%, rgba(224, 122, 95, 0.18), transparent 26%),
+        linear-gradient(180deg, #fffaf5 0%, #f6efe7 52%, #efe3d5 100%);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      padding: 32px 20px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .preview-shell {
+      position: relative;
+      z-index: 1;
+      min-height: calc(100vh - 64px);
+      display: grid;
+      place-items: center;
+      gap: 24px;
+    }
+
+    .preview-copy {
+      text-align: center;
+      max-width: 560px;
+    }
+
+    .preview-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(232, 226, 217, 0.9);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      backdrop-filter: blur(16px);
+    }
+
+    .preview-eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(224, 122, 95, 0.15);
+    }
+
+    .preview-copy h1 {
+      margin: 18px 0 10px;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+    }
+
+    .preview-copy p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .phone-stage {
+      position: relative;
+      padding: 18px;
+      border-radius: 56px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.28));
+      box-shadow: 0 16px 40px rgba(93, 67, 41, 0.08);
+    }
+
+    .phone-frame {
+      position: relative;
+      width: var(--phone-width);
+      height: var(--phone-height);
+      padding: 8px;
+      border-radius: 52px;
+      background:
+        linear-gradient(180deg, #24201d 0%, #090807 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        inset 0 0 22px rgba(255, 255, 255, 0.03),
+        var(--shadow);
+    }
+
+    .phone-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 46px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: var(--screen-radius);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 126px;
+      height: 36px;
+      border-radius: 999px;
+      background: #000;
+      z-index: 10;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    .status-bar {
+      position: relative;
+      z-index: 8;
+      height: var(--status-height);
+      padding: 0 28px 7px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+
+    .status-icons svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .phone-body {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      background: var(--bg);
+    }
+
+    .tab-panel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: 32px 1fr 32px;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      padding: 8px 24px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .app-bar.with-border {
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .wordmark {
+      font-family: var(--font-script);
+      font-size: 48px;
+      line-height: 1;
+      text-align: center;
+      transform: translateY(3px);
+      background: linear-gradient(90deg, #d4607a 0%, #e89860 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .bar-slot,
+    .icon-button {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-button {
+      border: 0;
+      padding: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .icon-button svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .screen-section {
+      padding-bottom: 18px;
+    }
+
+    .project-card {
+      margin-bottom: 8px;
+      padding-bottom: 12px;
+      background: var(--card);
+    }
+
+    .project-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 24px;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+    }
+
+    .avatar.lg {
+      width: 80px;
+      height: 80px;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+    }
+
+    .avatar.lg img,
+    .avatar.lg span {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+    }
+
+    .avatar.lg span {
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--accent);
+    }
+
+    .avatar-stack {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar-stack .mini-avatar {
+      width: 22px;
+      height: 22px;
+      margin-left: -8px;
+      border-radius: 999px;
+      border: 2px solid var(--card);
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+    }
+
+    .avatar-stack .mini-avatar:first-child {
+      margin-left: 0;
+    }
+
+    .author-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .author-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .author-row svg {
+      width: 15px;
+      height: 15px;
+      fill: var(--verified);
+    }
+
+    .author-subline {
+      margin-top: 1px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: linear-gradient(160deg, #efe5d5 0%, #d7c0aa 100%);
+    }
+
+    .media-shot {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .media-shot.feed-a {
+      background:
+        radial-gradient(circle at 78% 20%, rgba(255, 255, 255, 0.48), transparent 18%),
+        linear-gradient(145deg, #232a36 0%, #485467 38%, #a66747 100%);
+    }
+
+    .media-shot.feed-b {
+      background:
+        radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.3), transparent 18%),
+        linear-gradient(155deg, #efe2d0 0%, #e0b994 48%, #6e4d3a 100%);
+    }
+
+    .mock-window {
+      position: absolute;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 18px 32px rgba(18, 15, 12, 0.16);
+    }
+
+    .feed-a .mock-window.main {
+      inset: 70px 30px 88px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(249, 244, 239, 0.88));
+    }
+
+    .feed-a .mock-window.side {
+      width: 108px;
+      height: 156px;
+      right: 26px;
+      bottom: 32px;
+      background: rgba(45, 42, 38, 0.82);
+    }
+
+    .feed-a .mock-window.main::before,
+    .feed-a .mock-window.main::after,
+    .feed-b .mock-window::before,
+    .tile-ui::before,
+    .tile-ui::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      border-radius: 999px;
+      background: rgba(45, 42, 38, 0.08);
+    }
+
+    .feed-a .mock-window.main::before {
+      top: 22px;
+      height: 14px;
+      right: 92px;
+    }
+
+    .feed-a .mock-window.main::after {
+      top: 48px;
+      height: 10px;
+      right: 130px;
+    }
+
+    .feed-a .grid-blocks {
+      position: absolute;
+      inset: 88px 18px 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .feed-a .grid-blocks span,
+    .feed-b .mock-window span {
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(224, 122, 95, 0.18), rgba(242, 204, 143, 0.55));
+    }
+
+    .feed-b .mock-window {
+      inset: 52px 34px 42px;
+      background: rgba(255, 248, 241, 0.84);
+    }
+
+    .feed-b .mock-window::before {
+      top: 26px;
+      height: 18px;
+      right: 130px;
+    }
+
+    .feed-b .mock-window .card-row {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      top: 64px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .feed-b .mock-window .card-row span {
+      height: 88px;
+    }
+
+    .play-pill {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(31, 27, 22, 0.76);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .play-pill svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 8px 0;
+    }
+
+    .project-title {
+      flex: 1;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.3;
+      padding-left: 0;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .action-chip svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.9;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .action-chip.liked svg {
+      fill: var(--liked);
+      stroke: var(--liked);
+    }
+
+    .project-copy {
+      padding: 4px 8px 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .project-copy .see-more {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .collab-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 24px 4px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .screen-pad {
+      padding: 0 24px 18px;
+    }
+
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 24px 16px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: var(--input);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .search-field svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 24px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .chip.active {
+      border-color: transparent;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px 10px;
+    }
+
+    .section-title strong {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .section-title span {
+      color: var(--text-tertiary);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .explore-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px;
+      padding: 0 2px 16px;
+    }
+
+    .tile {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      background: linear-gradient(160deg, #d6bea9, #8c6651);
+    }
+
+    .tile.a {
+      background: linear-gradient(155deg, #353e55 0%, #6d7d9d 42%, #dbc3a4 100%);
+    }
+
+    .tile.b {
+      background: linear-gradient(155deg, #d97559 0%, #f0bf79 45%, #f7ebda 100%);
+    }
+
+    .tile.c {
+      background: linear-gradient(145deg, #3d2f2a 0%, #6f574b 40%, #d9ab80 100%);
+    }
+
+    .tile.d {
+      background: linear-gradient(145deg, #f0e6d9 0%, #f2c88c 42%, #cc7b5f 100%);
+    }
+
+    .tile.e {
+      background: linear-gradient(145deg, #28313f 0%, #5d7384 40%, #d2b38d 100%);
+    }
+
+    .tile.f {
+      background: linear-gradient(145deg, #8b563f 0%, #d48963 38%, #f8e8d5 100%);
+    }
+
+    .tile-ui {
+      position: absolute;
+      inset: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 16px 28px rgba(27, 22, 18, 0.12);
+    }
+
+    .tile-ui::before {
+      top: 18px;
+      height: 12px;
+      right: 56px;
+    }
+
+    .tile-ui::after {
+      top: 40px;
+      height: 9px;
+      right: 94px;
+    }
+
+    .tile-ui .blocks {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tile-ui .blocks span {
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(224, 122, 95, 0.16), rgba(242, 204, 143, 0.55));
+    }
+
+    .notification-list {
+      padding-bottom: 12px;
+    }
+
+    .notification {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 24px;
+    }
+
+    .notification.unread {
+      background: var(--accent-soft);
+    }
+
+    .notification-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notification-copy {
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .notification-copy strong {
+      font-weight: 600;
+    }
+
+    .notification-time {
+      margin-top: 3px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .notification-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--input);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .pill.accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .notification-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #d7baa1, #8a6654);
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+    }
+
+    .profile-head {
+      padding: 16px 24px 0;
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .profile-stats {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .profile-stat {
+      text-align: center;
+    }
+
+    .profile-stat strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .profile-stat span {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .profile-name {
+      margin-top: 16px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .profile-bio {
+      margin-top: 4px;
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .profile-actions {
+      display: flex;
+      gap: 8px;
+      padding: 16px 24px 8px;
+    }
+
+    .profile-divider {
+      height: 1px;
+      margin: 8px 0;
+      background: var(--border-light);
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2px;
+      padding: 0 2px 16px;
+    }
+
+    .thumb {
+      aspect-ratio: 1;
+      background: linear-gradient(160deg, #e3cfb6, #8f6d58);
+    }
+
+    .thumb.one {
+      background: linear-gradient(155deg, #394251, #7a8ea7, #e4cda7);
+    }
+
+    .thumb.two {
+      background: linear-gradient(155deg, #d8795d, #efbb79, #f8eedf);
+    }
+
+    .thumb.three {
+      background: linear-gradient(155deg, #f1e6da, #d1a57a, #8d5e45);
+    }
+
+    .thumb.four {
+      background: linear-gradient(155deg, #2b3242, #58677f, #d5b99b);
+    }
+
+    .thumb.five {
+      background: linear-gradient(155deg, #84533c, #d18e67, #f7ead8);
+    }
+
+    .thumb.six {
+      background: linear-gradient(155deg, #d8c3ad, #a87659, #473832);
+    }
+
+    .form-shell {
+      padding: 4px 24px 28px;
+    }
+
+    .form-card {
+      padding: 16px;
+      border-radius: 22px;
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 16px 36px rgba(31, 27, 22, 0.06);
+    }
+
+    .form-field + .form-field {
+      margin-top: 14px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .input,
+    .textarea,
+    .upload-box {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--input);
+      color: var(--text-primary);
+      font: inherit;
+    }
+
+    .input {
+      padding: 14px 16px;
+      font-size: 14px;
+    }
+
+    .textarea {
+      min-height: 110px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: none;
+    }
+
+    .upload-box {
+      display: grid;
+      place-items: center;
+      gap: 8px;
+      padding: 26px 16px;
+      text-align: center;
+    }
+
+    .upload-box svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .upload-box strong {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .upload-box span {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cta {
+      margin-top: 18px;
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .bottom-nav {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: start;
+      height: var(--tab-height);
+      padding: 8px 8px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-button {
+      border: 0;
+      background: transparent;
+      color: var(--text-tertiary);
+      font: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .nav-button span {
+      font-size: 10px;
+    }
+
+    .nav-button svg {
+      width: 23px;
+      height: 23px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-button.active {
+      color: var(--accent);
+    }
+
+    .nav-button.create {
+      color: var(--text-primary);
+    }
+
+    .nav-button.create .create-glyph {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 10px 18px rgba(224, 122, 95, 0.28);
+    }
+
+    .nav-button.profile .profile-dot {
+      width: 32px;
+      height: 32px;
+      padding: 1.5px;
+      border-radius: 999px;
+    }
+
+    .nav-button.profile.active .profile-dot {
+      border: 1.5px solid var(--accent);
+    }
+
+    .nav-button.profile .profile-dot img {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .caption-note {
+      max-width: 420px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 18px 10px;
+      }
+
+      .preview-shell {
+        min-height: auto;
+      }
+
+      .preview-copy h1 {
+        font-size: 34px;
+      }
+
+      .phone-stage {
+        width: 100%;
+        padding: 10px;
+        border-radius: 32px;
+      }
+
+      .phone-frame {
+        width: min(100%, var(--phone-width));
+        height: auto;
+        aspect-ratio: 390 / 844;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-shell">
+    <div class="preview-copy">
+      <div class="preview-eyebrow">Native Shell On Web</div>
+      <h1>The web app as an iPhone mirror of the native app.</h1>
+      <p>This preview keeps the Expo layout intact: centered Artemys wordmark, mobile tab bar, native-style feed cards, and profile-first navigation inside a phone frame.</p>
+    </div>
+
+    <div class="phone-stage">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+
+          <div class="status-bar">
+            <div>9:41</div>
+            <div class="status-icons" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 17h1.5M7 14h1.5M10 11h1.5M13 8h1.5M17 6h1.5"></path></svg>
+              <svg viewBox="0 0 24 24"><path d="M2.5 8.5a12 12 0 0 1 19 0"></path><path d="M6 12a7.5 7.5 0 0 1 12 0"></path><path d="M9.5 15.5a3 3 0 0 1 5 0"></path><circle cx="12" cy="18" r="1.2" fill="currentColor" stroke="none"></circle></svg>
+              <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"></rect><path d="M21 10v4"></path></svg>
+            </div>
+          </div>
+
+          <div class="phone-body">
+            <section class="tab-panel active" data-tab-panel="feed">
+              <div class="app-bar">
+                <div class="bar-slot"></div>
+                <div class="wordmark">Artemys</div>
+                <div class="bar-slot"></div>
+              </div>
+
+              <div class="screen-section">
+                <article class="project-card">
+                  <div class="project-header">
+                    <img class="avatar" src="./assets/ava-avatar.jpg" alt="Ava avatar">
+                    <div class="author-meta">
+                      <div class="author-row">
+                        Ava Sun
+                        <svg viewBox="0 0 24 24"><path d="M12 2l2.2 4.4 4.8.7-3.5 3.4.8 4.8L12 13.9 7.7 15.3l.8-4.8L5 7.1l4.8-.7z"></path></svg>
+                      </div>
+                      <div class="author-subline">@avasun · 2h ago</div>
+                    </div>
+                  </div>
+
+                  <div class="media">
+                    <div class="media-shot feed-a">
+                      <div class="mock-window main">
+                        <div class="grid-blocks">
+                          <span></span>
+                          <span></span>
+                          <span></span>
+                          <span></span>
+                        </div>
+                      </div>
+                      <div class="mock-window side"></div>
+                    </div>
+                  </div>
+
+                  <div class="card-foot">
+                    <div class="project-title">Orbit board for async product sprints</div>
+                    <div class="action-row">
+                      <div class="action-chip liked">
+                        <svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.3-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10.5c0 5.7-7 10-7 10z"></path></svg>
+                        48
+                      </div>
+                      <div class="action-chip">
+                        <svg viewBox="0 0 24 24"><path d="M5 18l1.5-4A6.5 6.5 0 1 1 9 19.5H5z"></path></svg>
+                        12
+                      </div>
+                      <div class="action-chip">
+                        <svg viewBox="0 0 24 24"><path d="M14 5l5 5"></path><path d="M19 5l-5 5"></path><path d="M5 12v6a1 1 0 0 0 1 1h12"></path></svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="project-copy">
+                    Pulling the native card treatment onto web makes the product feel much closer to the real app. This version keeps the 4:5 media stage and the lighter caption treatment. <span class="see-more">See more</span>
+                  </div>
+
+                  <div class="collab-row">
+                    <div class="avatar-stack" aria-hidden="true">
+                      <div class="mini-avatar"></div>
+                      <div class="mini-avatar" style="background: linear-gradient(135deg, #e89860, #f2cc8f);"></div>
+                      <div class="mini-avatar" style="background: linear-gradient(135deg, #c75f48, #efbf88);"></div>
+                    </div>
+                    <div>3 collaborators · Verified</div>
+                  </div>
+                </article>
+
+                <article class="project-card">
+                  <div class="project-header">
+                    <div class="avatar" style="display:grid;place-items:center;color:#fff;font-weight:600;">JL</div>
+                    <div class="author-meta">
+                      <div class="author-row">
+                        Jordan Lee
+                        <svg viewBox="0 0 24 24"><path d="M12 2l2.2 4.4 4.8.7-3.5 3.4.8 4.8L12 13.9 7.7 15.3l.8-4.8L5 7.1l4.8-.7z"></path></svg>
+                      </div>
+                      <div class="author-subline">@jordbuilds · 6h ago</div>
+                    </div>
+                  </div>
+
+                  <div class="media">
+                    <div class="media-shot feed-b">
+                      <div class="mock-window">
+                        <div class="card-row">
+                          <span></span>
+                          <span></span>
+                          <span></span>
+                        </div>
+                      </div>
+                      <div class="play-pill">
+                        <svg viewBox="0 0 24 24"><path d="M8 6l10 6-10 6z"></path></svg>
+                        Demo
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card-foot">
+                    <div class="project-title">Quiet review flows for team handoff videos</div>
+                    <div class="action-row">
+                      <div class="action-chip">
+                        <svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.3-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10.5c0 5.7-7 10-7 10z"></path></svg>
+                        31
+                      </div>
+                      <div class="action-chip">
+                        <svg viewBox="0 0 24 24"><path d="M5 18l1.5-4A6.5 6.5 0 1 1 9 19.5H5z"></path></svg>
+                        4
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="project-copy">
+                    Same native rhythm: author row, full-bleed media, serif title, quiet metadata.
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="explore">
+              <div class="app-bar">
+                <div class="bar-slot"></div>
+                <div class="wordmark">Artemys</div>
+                <div class="bar-slot"></div>
+              </div>
+
+              <div class="search-field">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+                Search builders or projects
+              </div>
+
+              <div class="chip-row">
+                <div class="chip active">All</div>
+                <div class="chip">AI tools</div>
+                <div class="chip">Design</div>
+                <div class="chip">Devtools</div>
+                <div class="chip">Motion</div>
+              </div>
+
+              <div class="section-title">
+                <strong>Fresh work</strong>
+                <span>6 shown</span>
+              </div>
+
+              <div class="explore-grid">
+                <div class="tile a"><div class="tile-ui"><div class="blocks"><span></span><span></span><span></span><span></span></div></div></div>
+                <div class="tile b"><div class="tile-ui"><div class="blocks"><span></span><span></span><span></span><span></span></div></div></div>
+                <div class="tile c"><div class="tile-ui"><div class="blocks"><span></span><span></span><span></span><span></span></div></div></div>
+                <div class="tile d"><div class="tile-ui"><div class="blocks"><span></span><span></span><span></span><span></span></div></div></div>
+                <div class="tile e"><div class="tile-ui"><div class="blocks"><span></span><span></span><span></span><span></span></div></div></div>
+                <div class="tile f"><div class="tile-ui"><div class="blocks"><span></span><span></span><span></span><span></span></div></div></div>
+              </div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="create">
+              <div class="app-bar">
+                <div class="bar-slot"></div>
+                <div class="wordmark">Artemys</div>
+                <div class="bar-slot"></div>
+              </div>
+
+              <div class="form-shell">
+                <div class="form-card">
+                  <div class="form-field">
+                    <label class="field-label">Project Title</label>
+                    <div class="input">A calmer web mirror for Artemys</div>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">What are you building?</label>
+                    <div class="textarea">A web shell that feels like the native app instead of a desktop dashboard. Same tabs. Same pacing. Same card geometry.</div>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">Media</label>
+                    <div class="upload-box">
+                      <svg viewBox="0 0 24 24"><path d="M12 16V5"></path><path d="M8 9l4-4 4 4"></path><path d="M5 19h14"></path></svg>
+                      <strong>Drop a demo or screenshot</strong>
+                      <span>The native app leads with media, so the web version should keep the same proof-first rhythm.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">Tags</label>
+                    <div class="tag-row">
+                      <div class="chip active">Mobile web</div>
+                      <div class="chip">Gallery</div>
+                      <div class="chip">Prototype</div>
+                    </div>
+                  </div>
+
+                  <button class="cta" type="button">Post Project</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="alerts">
+              <div class="app-bar">
+                <div class="bar-slot"></div>
+                <div class="wordmark">Artemys</div>
+                <div class="bar-slot"></div>
+              </div>
+
+              <div class="notification-list">
+                <div class="notification unread">
+                  <img class="avatar" src="./assets/ava-avatar.jpg" alt="Ava avatar">
+                  <div class="notification-body">
+                    <div class="notification-copy"><strong>Ava Sun</strong> tagged you as a collaborator</div>
+                    <div class="notification-time">2m ago</div>
+                    <div class="notification-actions">
+                      <div class="pill">Decline</div>
+                      <div class="pill accent">Confirm</div>
+                    </div>
+                  </div>
+                  <div class="notification-thumb"></div>
+                </div>
+
+                <div class="notification unread">
+                  <div class="avatar" style="display:grid;place-items:center;color:#fff;font-weight:600;">MK</div>
+                  <div class="notification-body">
+                    <div class="notification-copy"><strong>Maya Kwon</strong> liked your project</div>
+                    <div class="notification-time">18m ago</div>
+                  </div>
+                  <div class="notification-thumb" style="background: linear-gradient(145deg, #394251, #7a8ea7, #e4cda7);"></div>
+                </div>
+
+                <div class="notification">
+                  <div class="avatar" style="display:grid;place-items:center;color:#fff;font-weight:600;">RP</div>
+                  <div class="notification-body">
+                    <div class="notification-copy"><strong>Rafael Perez</strong> started following you</div>
+                    <div class="notification-time">Yesterday</div>
+                  </div>
+                </div>
+
+                <div class="notification">
+                  <div class="avatar" style="display:grid;place-items:center;color:#fff;font-weight:600;">NT</div>
+                  <div class="notification-body">
+                    <div class="notification-copy"><strong>Nina Tran</strong> commented on your project</div>
+                    <div class="notification-time">2d ago</div>
+                  </div>
+                  <div class="notification-thumb" style="background: linear-gradient(145deg, #d8795d, #efbb79, #f8eedf);"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="profile">
+              <div class="app-bar with-border">
+                <div class="bar-slot"></div>
+                <div class="wordmark">Artemys</div>
+                <button class="icon-button" type="button" aria-label="Sign out">
+                  <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+                </button>
+              </div>
+
+              <div class="profile-head">
+                <div class="profile-top">
+                  <div class="avatar lg">
+                    <img src="./assets/ava-avatar.jpg" alt="Profile avatar">
+                  </div>
+
+                  <div class="profile-stats">
+                    <div class="profile-stat">
+                      <strong>24</strong>
+                      <span>projects</span>
+                    </div>
+                    <div class="profile-stat">
+                      <strong>1.8k</strong>
+                      <span>followers</span>
+                    </div>
+                    <div class="profile-stat">
+                      <strong>412</strong>
+                      <span>following</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="profile-name">Jordan Blue</div>
+                <div class="profile-bio">Builder-first gallery experiments, launch loops, and warm product systems for people who actually make things.</div>
+              </div>
+
+              <div class="profile-actions">
+                <div class="pill" style="flex:1;min-height:40px;border-radius:8px;">Edit profile</div>
+                <div class="pill" style="flex:1;min-height:40px;border-radius:8px;">Share profile</div>
+              </div>
+
+              <div class="profile-divider"></div>
+
+              <div class="thumb-grid">
+                <div class="thumb one"></div>
+                <div class="thumb two"></div>
+                <div class="thumb three"></div>
+                <div class="thumb four"></div>
+                <div class="thumb five"></div>
+                <div class="thumb six"></div>
+              </div>
+            </section>
+          </div>
+
+          <nav class="bottom-nav" aria-label="App tabs">
+            <button class="nav-button active" type="button" data-tab-button="feed" aria-pressed="true">
+              <svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5"></path><path d="M6.5 9.5V20h11V9.5"></path></svg>
+              <span>Feed</span>
+            </button>
+            <button class="nav-button" type="button" data-tab-button="explore" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+              <span>Explore</span>
+            </button>
+            <button class="nav-button create" type="button" data-tab-button="create" aria-pressed="false">
+              <div class="create-glyph">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              </div>
+              <span>&nbsp;</span>
+            </button>
+            <button class="nav-button" type="button" data-tab-button="alerts" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 6 3 8H3c0-2 3-1 3-8"></path><path d="M10 19a2 2 0 0 0 4 0"></path></svg>
+              <span>Alerts</span>
+            </button>
+            <button class="nav-button profile" type="button" data-tab-button="profile" aria-pressed="false">
+              <div class="profile-dot">
+                <img src="./assets/ava-avatar.jpg" alt="Profile tab avatar">
+              </div>
+              <span>Profile</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption-note">
+      Click the bottom tabs to compare screens. If this direction feels right, the next step is replacing the current desktop `AppShell` with a responsive phone-shell layout that reuses the same feed, explore, alerts, and profile structure.
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll("[data-tab-button]");
+    const panels = document.querySelectorAll("[data-tab-panel]");
+
+    function setActiveTab(tab) {
+      panels.forEach((panel) => {
+        panel.classList.toggle("active", panel.dataset.tabPanel === tab);
+      });
+
+      buttons.forEach((button) => {
+        const active = button.dataset.tabButton === tab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => setActiveTab(button.dataset.tabButton));
+    });
+  </script>
+</body>
+</html>

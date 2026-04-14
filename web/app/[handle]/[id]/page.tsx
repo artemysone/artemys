@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { AppShell, MobileAppBar } from "@/components/app/AppShell";
+import { MediaViewer } from "@/components/project/MediaViewer";
+import { TagChip } from "@/components/project/TagChip";
+import { LikeButton } from "@/components/project/LikeButton";
+import { CommentComposer } from "@/components/project/CommentComposer";
+import { CommentGate } from "@/components/project/CommentGate";
+import { DeleteCommentButton } from "@/components/project/DeleteCommentButton";
+import { ShareButton } from "@/components/profile/ShareButton";
 import { createClient } from "@/lib/supabase/server";
 import {
   getProjectComments,
@@ -10,14 +18,6 @@ import {
   type MediaItem,
   type PublicProjectDetail,
 } from "@/lib/project";
-import { SiteHeader } from "@/components/SiteHeader";
-import { MediaViewer } from "@/components/project/MediaViewer";
-import { TagChip } from "@/components/project/TagChip";
-import { LikeButton } from "@/components/project/LikeButton";
-import { CommentComposer } from "@/components/project/CommentComposer";
-import { CommentGate } from "@/components/project/CommentGate";
-import { DeleteCommentButton } from "@/components/project/DeleteCommentButton";
-import { ShareButton } from "@/components/profile/ShareButton";
 
 export const revalidate = 60;
 
@@ -67,7 +67,6 @@ export default async function ProjectDetailPage({
   const project = await getPublicProjectDetail(params.id);
   if (!project) notFound();
 
-  // Canonical handle enforcement — if someone lands on /wrongbuilder/[id], redirect.
   if (project.author.handle !== params.handle) {
     redirect(`/${project.author.handle}/${project.id}`);
   }
@@ -88,128 +87,119 @@ export default async function ProjectDetailPage({
   const canonicalPath = `/${project.author.handle}/${project.id}`;
 
   return (
-    <main className="min-h-screen bg-cream">
-      <SiteHeader isAuthenticated={!!viewer} />
+    <AppShell
+      showTabs={!!viewer}
+      appBar={
+        <MobileAppBar
+          title="Project"
+          leftSlot={
+            <Link href={`/${project.author.handle}`} className="text-text-primary">
+              <ArrowLeftIcon />
+            </Link>
+          }
+          bordered
+        />
+      }
+    >
+      <div className="space-y-lg px-lg pb-xl pt-sm">
+        <MediaViewer media={mediaForViewer} title={project.title} />
 
-      <div className="mx-auto max-w-[1100px] px-lg pt-lg pb-xxl">
-        <Link
-          href={`/${project.author.handle}`}
-          className="inline-flex items-center gap-xs font-sans text-sm text-text-secondary hover:text-text-primary mb-lg"
-        >
-          <span aria-hidden>←</span>
-          <span>Back to @{project.author.handle}</span>
-        </Link>
-
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-xl">
-          <div className="lg:col-span-3">
-            <MediaViewer media={mediaForViewer} title={project.title} />
-          </div>
-
-          <aside className="lg:col-span-2 flex flex-col gap-md">
+        <div className="flex items-center gap-sm">
+          <Link href={`/${project.author.handle}`}>
+            <AuthorAvatar url={project.author.avatar_url} name={project.author.name} />
+          </Link>
+          <div className="min-w-0 flex-1">
             <Link
               href={`/${project.author.handle}`}
-              className="flex items-center gap-sm group"
+              className="truncate font-sans text-sm font-semibold text-text-primary"
             >
-              <AuthorAvatar
-                url={project.author.avatar_url}
-                name={project.author.name}
-              />
-              <div className="min-w-0">
-                <p className="font-sans text-sm font-semibold text-text-primary group-hover:text-accent transition-colors truncate">
-                  {project.author.name}
-                </p>
-                <p className="font-sans text-xs text-text-secondary truncate">
-                  @{project.author.handle}
-                </p>
-              </div>
+              {project.author.name}
             </Link>
-
-            <h1 className="font-serif font-bold text-3xl leading-tight text-text-primary">
-              {project.title}
-            </h1>
-
-            {project.description ? (
-              <p className="font-sans text-[15px] leading-relaxed text-text-secondary whitespace-pre-wrap">
-                {project.description}
-              </p>
-            ) : null}
-
-            {(project.demo_url || project.repo_url) ? (
-              <div className="flex flex-wrap gap-sm">
-                {project.demo_url ? (
-                  <ExternalLink url={project.demo_url} label="Live demo" />
-                ) : null}
-                {project.repo_url ? (
-                  <ExternalLink url={project.repo_url} label="Repo" />
-                ) : null}
-              </div>
-            ) : null}
-
-            {(project.tech_stack.length > 0 || project.tags.length > 0) ? (
-              <div className="flex flex-wrap gap-[6px]">
-                {project.tech_stack.map((item) => (
-                  <TagChip key={`stack-${item}`} label={item} />
-                ))}
-                {project.tags.map((tag) => (
-                  <TagChip
-                    key={`tag-${tag.id}`}
-                    label={tag.name}
-                    variant="accent"
-                  />
-                ))}
-              </div>
-            ) : null}
-
-            <div className="flex items-center gap-lg pt-sm border-t border-border-light">
-              <LikeButton
-                handle={project.author.handle}
-                projectId={project.id}
-                initialLiked={initialLiked}
-                initialCount={project.like_count}
-              />
-              <span className="inline-flex items-center gap-[6px] font-sans text-sm text-text-secondary">
-                <CommentIcon />
-                {project.comment_count}
-              </span>
-              <div className="ml-auto">
-                <ShareButton
-                  path={`${project.author.handle}/${project.id}`}
-                  title={`${project.title} by ${project.author.name}`}
-                />
-              </div>
+            <div className="font-sans text-xs text-text-secondary">
+              @{project.author.handle} · {timeSince(project.created_at)}
             </div>
-          </aside>
+          </div>
         </div>
 
+        <div className="flex items-center gap-lg border-t border-border-light pt-sm">
+          <LikeButton
+            handle={project.author.handle}
+            projectId={project.id}
+            initialLiked={initialLiked}
+            initialCount={project.like_count}
+          />
+          <span className="inline-flex items-center gap-[6px] font-sans text-sm text-text-secondary">
+            <CommentIcon />
+            {project.comment_count}
+          </span>
+          <div className="ml-auto">
+            <ShareButton
+              path={`${project.author.handle}/${project.id}`}
+              title={`${project.title} by ${project.author.name}`}
+            />
+          </div>
+        </div>
+
+        <div>
+          <h1 className="font-serif text-[30px] leading-tight text-text-primary">
+            {project.title}
+          </h1>
+          {project.description ? (
+            <p className="mt-sm whitespace-pre-wrap font-sans text-sm leading-relaxed text-text-secondary">
+              {project.description}
+            </p>
+          ) : null}
+        </div>
+
+        {project.demo_url || project.repo_url ? (
+          <div className="flex flex-wrap gap-sm">
+            {project.demo_url ? (
+              <ExternalLink url={project.demo_url} label="Live demo" />
+            ) : null}
+            {project.repo_url ? (
+              <ExternalLink url={project.repo_url} label="Repo" />
+            ) : null}
+          </div>
+        ) : null}
+
+        {project.tech_stack.length > 0 || project.tags.length > 0 ? (
+          <div className="flex flex-wrap gap-[6px]">
+            {project.tech_stack.map((item) => (
+              <TagChip key={`stack-${item}`} label={item} />
+            ))}
+            {project.tags.map((tag) => (
+              <TagChip key={`tag-${tag.id}`} label={tag.name} variant="accent" />
+            ))}
+          </div>
+        ) : null}
+
         {project.collaborators.length > 0 ? (
-          <section className="mt-xxl">
-            <h2 className="font-display text-xl text-text-primary mb-md">
-              Collaborators
-            </h2>
-            <ul className="flex flex-wrap gap-md">
+          <section>
+            <h2 className="mb-md font-display text-lg text-text-primary">Collaborators</h2>
+            <ul className="grid gap-sm">
               {project.collaborators.map((c) => (
                 <li key={c.user_id}>
                   <Link
                     href={`/${c.profile.handle}`}
-                    className="flex items-center gap-sm rounded-md bg-card border border-border-light px-md py-sm hover:border-accent transition-colors"
+                    className="flex items-center gap-sm rounded-[16px] border border-border-light bg-card px-md py-sm"
                   >
                     <AuthorAvatar
                       url={c.profile.avatar_url}
                       name={c.profile.name}
                       size={32}
                     />
-                    <div>
-                      <p className="font-sans text-sm font-semibold text-text-primary">
+                    <div className="min-w-0">
+                      <p className="truncate font-sans text-sm font-semibold text-text-primary">
                         {c.profile.name}
                       </p>
-                      <div className="flex items-center gap-sm">
+                      <div className="flex flex-wrap items-center gap-sm">
                         {c.role ? (
                           <span className="font-sans text-xs text-text-secondary">
                             {c.role}
                           </span>
                         ) : null}
                         <span
-                          className={`font-sans text-[10px] uppercase tracking-[0.12em] px-sm py-[1px] rounded-full ${
+                          className={`rounded-full px-sm py-[3px] font-sans text-[11px] ${
                             c.status === "pending"
                               ? "bg-input text-text-secondary"
                               : "bg-accent-soft text-accent"
@@ -226,16 +216,13 @@ export default async function ProjectDetailPage({
           </section>
         ) : null}
 
-        <section className="mt-xxl">
-          <h2 className="font-display text-xl text-text-primary mb-md">
+        <section>
+          <h2 className="mb-md font-display text-lg text-text-primary">
             Comments {comments.length > 0 ? `(${comments.length})` : ""}
           </h2>
 
           {viewer ? (
-            <CommentComposer
-              handle={project.author.handle}
-              projectId={project.id}
-            />
+            <CommentComposer handle={project.author.handle} projectId={project.id} />
           ) : (
             <CommentGate redirectTo={canonicalPath} />
           )}
@@ -247,7 +234,7 @@ export default async function ProjectDetailPage({
           ) : (
             <ul className="mt-lg divide-y divide-border-light">
               {comments.map((comment) => (
-                <li key={comment.id} className="py-md flex items-start gap-sm">
+                <li key={comment.id} className="flex items-start gap-sm py-md">
                   <Link href={`/${comment.author.handle}`} className="shrink-0">
                     <AuthorAvatar
                       url={comment.author.avatar_url}
@@ -255,11 +242,11 @@ export default async function ProjectDetailPage({
                       size={36}
                     />
                   </Link>
-                  <div className="flex-1 min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-sm">
                       <Link
                         href={`/${comment.author.handle}`}
-                        className="font-sans text-sm font-semibold text-text-primary hover:text-accent transition-colors"
+                        className="font-sans text-sm font-semibold text-text-primary"
                       >
                         {comment.author.name}
                       </Link>
@@ -267,7 +254,7 @@ export default async function ProjectDetailPage({
                         {timeSince(comment.created_at)}
                       </time>
                     </div>
-                    <p className="mt-[2px] font-sans text-sm text-text-primary leading-relaxed whitespace-pre-wrap break-words">
+                    <p className="mt-[2px] whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-text-primary">
                       {comment.text}
                     </p>
                   </div>
@@ -284,13 +271,7 @@ export default async function ProjectDetailPage({
           )}
         </section>
       </div>
-
-      <footer className="border-t border-border-light py-lg">
-        <p className="mx-auto max-w-[1100px] px-lg font-sans text-xs text-text-tertiary">
-          Artemys — the career wallet for people who build things.
-        </p>
-      </footer>
-    </main>
+    </AppShell>
   );
 }
 
@@ -306,16 +287,12 @@ function AuthorAvatar({
   const initial = name.slice(0, 1).toUpperCase() || "?";
   return (
     <div
-      className="rounded-full overflow-hidden bg-gold/30 flex items-center justify-center shrink-0"
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold/30"
       style={{ width: size, height: size }}
     >
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={url}
-          alt={name}
-          className="h-full w-full object-cover"
-        />
+        <img src={url} alt={name} className="h-full w-full object-cover" />
       ) : (
         <span className="font-display text-ink/70" style={{ fontSize: size / 2 }}>
           {initial}
@@ -331,10 +308,12 @@ function ExternalLink({ url, label }: { url: string; label: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-xs px-md py-sm rounded-md bg-input border border-border hover:border-accent font-sans text-sm text-text-primary transition-colors"
+      className="inline-flex min-h-10 items-center gap-xs rounded-md border border-border bg-input px-md py-sm font-sans text-sm text-text-primary"
     >
       <span>{label}</span>
-      <span aria-hidden className="text-text-tertiary">↗</span>
+      <span aria-hidden className="text-text-tertiary">
+        ↗
+      </span>
     </a>
   );
 }
@@ -353,6 +332,24 @@ function CommentIcon() {
       aria-hidden
     >
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+function ArrowLeftIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M15 18l-6-6 6-6" />
     </svg>
   );
 }

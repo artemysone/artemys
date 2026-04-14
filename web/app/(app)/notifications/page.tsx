@@ -1,10 +1,7 @@
 import { AppShell } from "@/components/app/AppShell";
 import { NotificationRow } from "@/components/app/NotificationRow";
-import { PageHero } from "@/components/app/PageHero";
-import {
-  getNotificationsForUser,
-  getUnreadCount,
-} from "@/lib/notifications";
+import { getViewerIdentity } from "@/lib/app-path";
+import { getNotificationsForUser } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function NotificationsPage() {
@@ -15,49 +12,52 @@ export default async function NotificationsPage() {
 
   if (!user) return null;
 
-  const [items, unreadCount] = await Promise.all([
+  const [items, viewer] = await Promise.all([
     getNotificationsForUser(user.id),
-    getUnreadCount(user.id),
+    getViewerIdentity(user.id),
   ]);
 
   return (
-    <AppShell active="notifications">
-      <PageHero
-        eyebrow="Notifications"
-        title="Everything people did around your work"
-        description={
-          unreadCount > 0
-            ? `${unreadCount} unread update${unreadCount === 1 ? "" : "s"} waiting for you.`
-            : "You’re caught up right now."
-        }
-        aside={
-          <div className="rounded-[22px] border border-border-light bg-cream/80 px-lg py-md text-left shadow-[0_12px_30px_-24px_rgba(31,27,22,0.22)]">
-            <div className="font-display text-3xl text-text-primary">
-              {unreadCount}
-            </div>
-            <div className="mt-xs font-sans text-sm text-text-secondary">
-              unread right now
-            </div>
-          </div>
-        }
-      />
-
+    <AppShell
+      active="notifications"
+      profileAvatarUrl={viewer.avatarUrl}
+      profileName={viewer.name}
+    >
       {items.length === 0 ? (
-        <div className="mt-xxl rounded-xl border border-dashed border-border bg-card p-xl text-center">
-          <h2 className="font-display text-2xl text-text-primary">
-            No notifications yet
-          </h2>
-          <p className="mt-sm font-sans text-sm text-text-secondary">
+        <div className="px-xl pt-24 text-center">
+          <div className="mx-auto mb-md flex h-[72px] w-[72px] items-center justify-center rounded-full bg-accent-soft">
+            <BellIcon />
+          </div>
+          <h2 className="font-display text-lg text-text-primary">No notifications yet</h2>
+          <p className="mx-auto mt-sm max-w-[260px] font-sans text-sm leading-relaxed text-text-secondary">
             Likes, follows, comments, and collaborator invites will show up here.
           </p>
         </div>
       ) : (
-        <div className="mt-xl grid gap-sm">
+        <div className="pb-md">
           {items.map((notification) => (
             <NotificationRow key={notification.id} notification={notification} />
           ))}
         </div>
       )}
     </AppShell>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      className="text-accent"
+      aria-hidden
+    >
+      <path d="M6 8a6 6 0 1 1 12 0c0 7 3 6 3 8H3c0-2 3-1 3-8" />
+      <path d="M10 19a2 2 0 0 0 4 0" />
+    </svg>
   );
 }

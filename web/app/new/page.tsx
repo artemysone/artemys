@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AppShell, MobileAppBar } from "@/components/app/AppShell";
 import { MediaPicker } from "@/components/create/MediaPicker";
 import { ChipInput } from "@/components/create/ChipInput";
 import { TagPicker } from "@/components/create/TagPicker";
@@ -216,30 +217,34 @@ export default function NewProjectPage() {
   );
 
   return (
-    <main className="min-h-screen w-full bg-cream">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border-light bg-cream/90 px-lg py-md backdrop-blur">
-        <Link
-          href="/feed"
-          className="font-sans text-sm text-text-secondary hover:text-text-primary"
-        >
-          ← Cancel
-        </Link>
-        <div className="flex items-center gap-md">
-          <DraftStatus savedAt={savedDraftAt} />
-          <span className="hidden font-sans text-xs text-text-tertiary sm:inline">
-            ⌘↵ to post · Esc to cancel
-          </span>
+    <AppShell
+      active="create"
+      appBar={
+        <MobileAppBar
+          bordered
+          leftSlot={
+            <Link href="/feed" className="text-text-primary" aria-label="Back to feed">
+              <ArrowLeftIcon />
+            </Link>
+          }
+        />
+      }
+    >
+      <div className="px-lg pb-xl pt-sm">
+        <div className="mb-lg flex items-center justify-between gap-md">
+          <div>
+            <div className="font-display text-xl text-text-primary">New project</div>
+            <DraftStatus savedAt={savedDraftAt} />
+          </div>
           <Button
             onClick={() => void submit()}
             disabled={submitting}
             className="px-lg"
           >
-            {submitting ? "Posting…" : "Post project"}
+            {submitting ? "Posting…" : "Post"}
           </Button>
         </div>
-      </header>
 
-      <div className="mx-auto grid max-w-[1200px] gap-xl px-lg py-xl lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-lg">
           {restorePrompt ? (
             <RestoreBanner
@@ -255,18 +260,16 @@ export default function NewProjectPage() {
             onChange={(e) => update("title", e.target.value)}
             placeholder="Project title"
             rows={1}
-            className="w-full resize-none border-none bg-transparent font-serif text-5xl font-semibold leading-tight text-text-primary placeholder:text-text-tertiary focus:outline-none"
+            className="w-full resize-none border-none bg-transparent font-serif text-4xl font-semibold leading-tight text-text-primary placeholder:text-text-tertiary focus:outline-none"
           />
           <textarea
             value={draft.description}
             onChange={(e) => update("description", e.target.value)}
             placeholder="What did you build? What problem does it solve? What was hard about it?"
             rows={10}
-            className="w-full resize-none border-none bg-transparent font-sans text-lg leading-relaxed text-text-primary placeholder:text-text-tertiary focus:outline-none"
+            className="w-full resize-none border-none bg-transparent font-sans text-base leading-relaxed text-text-primary placeholder:text-text-tertiary focus:outline-none"
           />
-        </div>
 
-        <aside className="space-y-lg lg:sticky lg:top-[80px] lg:self-start">
           <section>
             <SectionLabel>Format</SectionLabel>
             <div className="flex gap-sm">
@@ -355,16 +358,16 @@ export default function NewProjectPage() {
               currentUserId={userId ?? ""}
             />
           </section>
-        </aside>
+        </div>
       </div>
-    </main>
+    </AppShell>
   );
 }
 
 function DraftStatus({ savedAt }: { savedAt: number | null }) {
   if (!savedAt) return null;
   return (
-    <span className="hidden font-sans text-xs text-text-tertiary md:inline">
+    <span className="font-sans text-xs text-text-tertiary">
       Draft saved
     </span>
   );
@@ -457,4 +460,22 @@ function dedupeFiles(files: File[]): File[] {
     out.push(f);
   }
   return out;
+}
+
+function ArrowLeftIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  );
 }

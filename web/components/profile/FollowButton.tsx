@@ -7,9 +7,14 @@ import { toggleFollow } from "@/app/[handle]/actions";
 type Props = {
   handle: string;
   initialFollowing: boolean;
+  className?: string;
 };
 
-export function FollowButton({ handle, initialFollowing }: Props) {
+export function FollowButton({
+  handle,
+  initialFollowing,
+  className = "",
+}: Props) {
   const router = useRouter();
   const [isFollowing, setIsFollowing] = useState(initialFollowing);
   const [pending, startTransition] = useTransition();
@@ -29,17 +34,17 @@ export function FollowButton({ handle, initialFollowing }: Props) {
   };
 
   const base =
-    "inline-flex items-center justify-center px-lg py-sm rounded-md font-sans text-sm font-medium transition-colors disabled:opacity-60";
+    "inline-flex min-h-10 items-center justify-center rounded-md px-lg py-sm font-sans text-[13px] font-semibold transition-colors disabled:opacity-60";
   const primary = "bg-accent text-white hover:bg-accent-hover";
   const ghost =
-    "bg-input text-text-primary border border-border hover:bg-border-light";
+    "border border-border bg-input text-text-primary hover:bg-border-light";
 
   return (
     <button
       type="button"
       onClick={handleClick}
       disabled={pending}
-      className={`${base} ${isFollowing ? ghost : primary}`}
+      className={`${base} ${isFollowing ? ghost : primary} ${className}`.trim()}
     >
       {pending ? "…" : isFollowing ? "Following" : "Follow"}
     </button>

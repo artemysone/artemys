@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { signOut } from "@/app/(auth)/actions";
+import { AppShell, MobileAppBar } from "@/components/app/AppShell";
+import { FollowButton } from "@/components/profile/FollowButton";
+import { ShareButton } from "@/components/profile/ShareButton";
+import { ProjectGrid } from "@/components/profile/ProjectGrid";
+import { formatCount } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import {
   getPublicProfile,
   getPublicProjectsByUser,
   getViewerFollowState,
 } from "@/lib/profiles";
-import { FollowButton } from "@/components/profile/FollowButton";
-import { ShareButton } from "@/components/profile/ShareButton";
-import { ProjectGrid } from "@/components/profile/ProjectGrid";
-import { SiteHeader } from "@/components/SiteHeader";
 
 export const revalidate = 60;
 
@@ -67,134 +69,160 @@ export default async function ProfilePage({ params }: { params: Params }) {
       : false;
 
   return (
-    <main className="min-h-screen bg-cream">
-      <SiteHeader isAuthenticated={!!viewer} />
+    <AppShell
+      active={isOwnProfile ? "profile" : undefined}
+      showTabs={!!viewer}
+      profileAvatarUrl={isOwnProfile ? profile.avatar_url : null}
+      profileName={profile.name}
+      appBar={
+        <MobileAppBar
+          bordered
+          leftSlot={
+            !isOwnProfile ? (
+              <Link href={viewer ? "/feed" : "/"} className="text-text-primary">
+                <ArrowLeftIcon />
+              </Link>
+            ) : undefined
+          }
+          rightSlot={
+            isOwnProfile ? (
+              <form action={signOut}>
+                <button type="submit" className="text-text-primary" aria-label="Sign out">
+                  <LogOutIcon />
+                </button>
+              </form>
+            ) : undefined
+          }
+        />
+      }
+    >
+      <section className="px-lg pt-md">
+        <div className="flex items-center gap-lg">
+          <Avatar url={profile.avatar_url} name={profile.name} />
 
-      <div className="mx-auto max-w-[960px] px-lg pt-xxl pb-xxl">
-        <section className="flex flex-col sm:flex-row gap-lg sm:gap-xl items-start">
-          <Avatar
-            url={profile.avatar_url}
-            name={profile.name}
-            className="shrink-0"
-          />
+          <dl className="grid flex-1 grid-cols-3 gap-sm">
+            <Stat label="projects" value={profile.project_count} />
+            <Stat label="followers" value={profile.follower_count} />
+            <Stat label="following" value={profile.following_count} />
+          </dl>
+        </div>
 
-          <div className="flex-1 min-w-0">
-            <h1 className="font-display text-4xl sm:text-5xl leading-[1.05] tracking-tight text-text-primary">
-              {profile.name}
-            </h1>
-            <p className="mt-xs font-sans text-base text-accent">
-              @{profile.handle}
-            </p>
+        <h1 className="mt-md font-sans text-sm font-semibold text-text-primary">
+          {profile.name}
+        </h1>
+        {profile.bio ? (
+          <p className="mt-1 font-sans text-sm leading-[1.4] text-text-primary">
+            {profile.bio}
+          </p>
+        ) : null}
+      </section>
 
-            {profile.bio ? (
-              <p className="mt-md font-serif text-lg leading-relaxed text-text-primary/85 max-w-xl">
-                {profile.bio}
-              </p>
-            ) : null}
-
-            <dl className="mt-lg flex gap-xl">
-              <Stat label="Projects" value={profile.project_count} />
-              <Stat label="Followers" value={profile.follower_count} />
-              <Stat label="Following" value={profile.following_count} />
-            </dl>
-
-            <div className="mt-lg flex flex-wrap items-center gap-sm">
-              {isOwnProfile ? (
-                <>
-                  <Link
-                    href="/profile/edit"
-                    className="inline-flex items-center justify-center px-lg py-sm rounded-md font-sans text-sm font-medium bg-input text-text-primary border border-border hover:bg-border-light transition-colors"
-                  >
-                    Edit profile
-                  </Link>
-                  <ShareButton
-                    path={profile.handle}
-                    title={`${profile.name} on Artemys`}
-                  />
-                </>
-              ) : (
-                <>
-                  <FollowButton
-                    handle={profile.handle}
-                    initialFollowing={initialFollowing}
-                  />
-                  <ShareButton
-                    path={profile.handle}
-                    title={`${profile.name} on Artemys`}
-                  />
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <div className="my-xxl h-px bg-border-light" />
-
-        <section>
-          <h2 className="font-display text-2xl text-text-primary mb-lg">
-            Projects
-          </h2>
-          <ProjectGrid
-            projects={projects}
-            ownerName={profile.name}
-            ownerHandle={profile.handle}
-            isOwnProfile={isOwnProfile}
-          />
-        </section>
+      <div className="flex gap-sm px-lg py-md">
+        {isOwnProfile ? (
+          <>
+            <Link
+              href="/profile/edit"
+              className="inline-flex min-h-10 flex-1 items-center justify-center rounded-md border border-border bg-input px-lg py-sm font-sans text-[13px] font-semibold text-text-primary"
+            >
+              Edit profile
+            </Link>
+            <ShareButton
+              path={profile.handle}
+              title={`${profile.name} on Artemys`}
+              className="flex-1"
+            />
+          </>
+        ) : (
+          <>
+            <FollowButton
+              handle={profile.handle}
+              initialFollowing={initialFollowing}
+              className="flex-1"
+            />
+            <ShareButton
+              path={profile.handle}
+              title={`${profile.name} on Artemys`}
+              className="flex-1"
+            />
+          </>
+        )}
       </div>
 
-      <footer className="border-t border-border-light py-lg">
-        <p className="mx-auto max-w-[960px] px-lg font-sans text-xs text-text-tertiary">
-          Artemys — the career wallet for people who build things.
-        </p>
-      </footer>
-    </main>
+      <div className="mb-sm h-px bg-border-light" />
+
+      <ProjectGrid
+        projects={projects}
+        ownerName={profile.name}
+        ownerHandle={profile.handle}
+        isOwnProfile={isOwnProfile}
+      />
+    </AppShell>
   );
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div>
-      <dt className="font-sans text-xs uppercase tracking-[0.18em] text-text-tertiary">
-        {label}
-      </dt>
-      <dd className="mt-[2px] font-display text-xl text-text-primary">
+    <div className="text-center">
+      <dt className="font-sans text-[17px] font-semibold text-text-primary">
         {formatCount(value)}
-      </dd>
+      </dt>
+      <dd className="mt-[2px] font-sans text-[13px] text-text-primary">{label}</dd>
     </div>
   );
 }
 
-function Avatar({
-  url,
-  name,
-  className,
-}: {
-  url: string | null;
-  name: string;
-  className?: string;
-}) {
+function Avatar({ url, name }: { url: string | null; name: string }) {
   const initial = name.slice(0, 1).toUpperCase() || "?";
+
   return (
-    <div
-      className={`h-32 w-32 rounded-full overflow-hidden bg-gold/30 ring-4 ring-cream shadow-[0_4px_24px_-8px_rgba(31,27,22,0.18)] flex items-center justify-center ${className ?? ""}`}
-    >
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={url}
-          alt={name}
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <span className="font-display text-5xl text-ink/70">{initial}</span>
-      )}
+    <div className="h-[88px] w-[88px] rounded-full bg-gradient-to-br from-accent to-gold p-1">
+      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-bg">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt={name} className="h-full w-full object-cover" />
+        ) : (
+          <span className="font-display text-[28px] text-accent">{initial}</span>
+        )}
+      </div>
     </div>
   );
 }
 
-function formatCount(n: number): string {
-  if (n < 1000) return String(n);
-  if (n < 10_000) return `${(n / 1000).toFixed(1)}k`;
-  return `${Math.round(n / 1000)}k`;
+function ArrowLeftIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  );
 }
+
+function LogOutIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="M16 17l5-5-5-5" />
+      <path d="M21 12H9" />
+    </svg>
+  );
+}
+

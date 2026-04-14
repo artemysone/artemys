@@ -13,3 +13,9 @@ export function timeSince(iso: string): string {
     day: "numeric",
   }).format(new Date(iso));
 }
+
+export function formatCount(n: number): string {
+  if (n < 1000) return String(n);
+  if (n < 10_000) return `${(n / 1000).toFixed(1)}k`;
+  return `${Math.round(n / 1000)}k`;
+}

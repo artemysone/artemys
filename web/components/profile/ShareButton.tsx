@@ -7,9 +7,10 @@ type Props = {
   path: string;
   /** Share sheet title. */
   title?: string;
+  className?: string;
 };
 
-export function ShareButton({ path, title }: Props) {
+export function ShareButton({ path, title, className = "" }: Props) {
   const [copied, setCopied] = useState(false);
 
   const handleClick = async () => {
@@ -44,7 +45,7 @@ export function ShareButton({ path, title }: Props) {
     <button
       type="button"
       onClick={handleClick}
-      className="inline-flex items-center justify-center px-lg py-sm rounded-md font-sans text-sm font-medium bg-input text-text-primary border border-border hover:bg-border-light transition-colors"
+      className={`inline-flex min-h-10 items-center justify-center rounded-md border border-border bg-input px-lg py-sm font-sans text-[13px] font-semibold text-text-primary transition-colors hover:bg-border-light ${className}`.trim()}
     >
       {copied ? "Link copied" : "Share"}
     </button>

@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/app/AppShell";
-import { PageHero } from "@/components/app/PageHero";
 import { ProjectPreviewCard } from "@/components/app/ProjectPreviewCard";
+import { getViewerIdentity } from "@/lib/app-path";
 import { getFeedForUser } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,46 +12,52 @@ export default async function FeedPage() {
 
   if (!user) return null;
 
-  const { items, isDiscover } = await getFeedForUser(user.id);
+  const [{ items }, viewer] = await Promise.all([
+    getFeedForUser(user.id),
+    getViewerIdentity(user.id),
+  ]);
 
   return (
-    <AppShell active="feed">
-      <PageHero
-        eyebrow="Feed"
-        title="Work from builders you care about"
-        description={
-          isDiscover
-            ? "Your follow graph is still quiet, so this is fresh work from around Artemys."
-            : "Recent projects from people you follow, plus your own latest work."
-        }
-        aside={
-          <div className="rounded-[22px] border border-border-light bg-cream/80 px-lg py-md text-left shadow-[0_12px_30px_-24px_rgba(31,27,22,0.22)]">
-            <div className="font-display text-3xl text-text-primary">
-              {items.length}
-            </div>
-            <div className="mt-xs font-sans text-sm text-text-secondary">
-              project{items.length === 1 ? "" : "s"} in view
-            </div>
-          </div>
-        }
-      />
-
+    <AppShell
+      active="feed"
+      profileAvatarUrl={viewer.avatarUrl}
+      profileName={viewer.name}
+    >
       {items.length === 0 ? (
-        <div className="mt-xxl rounded-xl border border-dashed border-border bg-card p-xl text-center">
-          <h2 className="font-display text-2xl text-text-primary">
-            Nothing here yet
-          </h2>
-          <p className="mt-sm font-sans text-sm text-text-secondary">
+        <div className="px-xl pt-24 text-center">
+          <div className="mx-auto mb-md flex h-[72px] w-[72px] items-center justify-center rounded-full bg-accent-soft">
+            <EmptyCubeIcon />
+          </div>
+          <h2 className="font-display text-lg text-text-primary">Nothing here yet</h2>
+          <p className="mx-auto mt-sm max-w-[260px] font-sans text-sm leading-relaxed text-text-secondary">
             Follow a few builders or post your first project to get the feed moving.
           </p>
         </div>
       ) : (
-        <div className="mt-xl grid gap-lg">
+        <div className="space-y-2 pb-lg">
           {items.map((project) => (
             <ProjectPreviewCard key={project.id} project={project} />
           ))}
         </div>
       )}
     </AppShell>
+  );
+}
+
+function EmptyCubeIcon() {
+  return (
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      className="text-accent"
+      aria-hidden
+    >
+      <path d="M3 7l9-4 9 4v10l-9 4-9-4V7z" />
+      <path d="M3 7l9 4 9-4M12 11v10" />
+    </svg>
   );
 }

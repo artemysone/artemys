@@ -24,3 +24,24 @@ export async function getUserProfilePath(userId: string): Promise<string> {
   const handle = await getUserHandle(userId);
   return handle ? `/${handle}` : "/onboarding/avatar";
 }
+
+export type ViewerIdentity = {
+  name: string;
+  avatarUrl: string | null;
+};
+
+export async function getViewerIdentity(
+  userId: string,
+): Promise<ViewerIdentity> {
+  const supabase = createClient();
+  const { data } = await supabase
+    .from("profiles")
+    .select("name, avatar_url")
+    .eq("id", userId)
+    .maybeSingle();
+
+  return {
+    name: data?.name ?? "Profile",
+    avatarUrl: data?.avatar_url ?? null,
+  };
+}

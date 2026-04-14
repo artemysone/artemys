@@ -21,7 +21,7 @@ type Props = {
 export function MediaViewer({ media, title }: Props) {
   if (media.format === "video") {
     return (
-      <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-ink">
+      <div className="relative w-full aspect-[4/5] overflow-hidden rounded-[22px] bg-ink">
         <video
           src={media.url}
           poster={media.thumbnailUrl ?? undefined}
@@ -46,7 +46,7 @@ function Gallery({
   const [active, setActive] = useState(0);
   if (items.length === 0) {
     return (
-      <div className="w-full aspect-video rounded-lg bg-input flex items-center justify-center text-text-tertiary font-serif">
+      <div className="flex aspect-[4/5] w-full items-center justify-center rounded-[22px] bg-input font-serif text-text-tertiary">
         No media
       </div>
     );
@@ -56,7 +56,7 @@ function Gallery({
 
   return (
     <div className="flex flex-col gap-md">
-      <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-input">
+      <div className="relative w-full aspect-[4/5] overflow-hidden rounded-[22px] bg-input">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={current.url}

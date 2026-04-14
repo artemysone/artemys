@@ -26,15 +26,10 @@ export function NotificationRow({ notification }: Props) {
     notification.project_id && projectHandle
       ? `/${projectHandle}/${notification.project_id}`
       : null;
-  const status =
-    notification.type === "collaborator" &&
-    notification.collaborator_status === "pending"
-      ? "Invite pending"
-      : null;
 
   return (
     <article
-      className={`flex items-start gap-md rounded-[22px] border border-border-light p-md shadow-[0_14px_32px_-26px_rgba(31,27,22,0.24)] ${
+      className={`flex items-center gap-sm px-lg py-md ${
         notification.read ? "bg-card" : "bg-accent-soft"
       }`}
     >
@@ -42,12 +37,12 @@ export function NotificationRow({ notification }: Props) {
         <AvatarCircle
           url={notification.profiles.avatar_url}
           name={notification.profiles.name}
-          size={44}
+          size={28}
         />
       </Link>
 
       <div className="min-w-0 flex-1">
-        <p className="font-sans text-sm leading-relaxed text-text-primary">
+        <p className="font-sans text-sm leading-5 text-text-primary">
           <Link
             href={`/${notification.profiles.handle}`}
             className="font-semibold hover:text-accent"
@@ -55,34 +50,27 @@ export function NotificationRow({ notification }: Props) {
             {notification.profiles.name}
           </Link>{" "}
           {actionText(notification.type)}
-          {projectHref ? (
-            <>
-              {" "}
-              on{" "}
-              <Link href={projectHref} className="font-semibold hover:text-accent">
-                {notification.projects?.title ?? "your project"}
-              </Link>
-            </>
-          ) : null}
         </p>
-
-        <div className="mt-xs flex flex-wrap items-center gap-sm font-sans text-xs text-text-tertiary">
-          <span>{timeSince(notification.created_at)}</span>
-          {status ? (
-            <span className="rounded-full bg-card px-sm py-[2px] text-accent">
-              {status}
+        <div className="mt-[2px] flex flex-wrap items-center gap-sm">
+          <span className="font-sans text-xs text-text-secondary">
+            {timeSince(notification.created_at)}
+          </span>
+          {notification.type === "collaborator" &&
+          notification.collaborator_status === "pending" ? (
+            <span className="rounded-full bg-card px-sm py-[3px] font-sans text-[11px] text-accent">
+              Invite pending
             </span>
           ) : null}
         </div>
       </div>
 
-      {notification.projects?.thumbnail_url ? (
-        <Link href={projectHref ?? "#"} className="shrink-0 rounded-md">
+      {notification.projects?.thumbnail_url && projectHref ? (
+        <Link href={projectHref} className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={notification.projects.thumbnail_url}
             alt={notification.projects.title}
-            className="h-12 w-12 rounded-md object-cover"
+            className="h-10 w-10 rounded-sm object-cover"
           />
         </Link>
       ) : null}
