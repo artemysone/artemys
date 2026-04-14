@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { getUserProfilePath } from "@/lib/app-path";
+import { getUserHandle } from "@/lib/app-path";
+import { ProfilePageView } from "@/components/profile/ProfilePageView";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ProfilePage() {
@@ -10,5 +11,8 @@ export default async function ProfilePage() {
 
   if (!user) return null;
 
-  redirect(await getUserProfilePath(user.id));
+  const handle = await getUserHandle(user.id);
+  if (!handle) redirect("/onboarding/avatar");
+
+  return <ProfilePageView handle={handle} />;
 }

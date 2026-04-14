@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeHandle } from "@/lib/validation";
 
@@ -23,7 +24,7 @@ export type PublicProject = {
   created_at: string;
 };
 
-export async function getPublicProfile(
+export const getPublicProfile = cache(async function getPublicProfile(
   handle: string,
 ): Promise<PublicProfile | null> {
   const normalized = normalizeHandle(handle);
@@ -63,7 +64,7 @@ export async function getPublicProfile(
     follower_count: followers.count ?? 0,
     following_count: following.count ?? 0,
   };
-}
+});
 
 export async function getPublicProjectsByUser(
   userId: string,

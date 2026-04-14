@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { StatusBarClock } from "./StatusBarClock";
 
 export type TabKey = "feed" | "explore" | "notifications" | "profile" | "create";
 
@@ -29,7 +30,7 @@ export function AppShell({
               <div className="pointer-events-none absolute left-1/2 top-[10px] z-20 h-9 w-[126px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]" />
 
               <div className="relative z-10 flex h-[54px] shrink-0 items-end justify-between px-7 pb-[7px] font-sans text-[15px] font-semibold text-text-primary">
-                <span>9:41</span>
+                <StatusBarClock />
                 <div className="flex items-center gap-[6px] text-text-primary">
                   <SignalIcon />
                   <WifiIcon />

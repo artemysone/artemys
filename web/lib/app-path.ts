@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 
-async function getUserHandle(userId: string): Promise<string | null> {
+export async function getUserHandle(userId: string): Promise<string | null> {
   const supabase = createClient();
   const { data: profile } = await supabase
     .from("profiles")
