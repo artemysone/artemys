@@ -2,7 +2,7 @@
 
 A text editor for the terminal that works the way desktop editors do. Click to place the cursor, drag to select, right-click for a menu, and use the shortcuts you already know: Ctrl+S saves, Ctrl+C copies, Ctrl+Z undoes. There are no modes to learn.
 
-It's built to sit in a pane next to a coding agent in Rex, the terminal multiplexer. When the agent edits a file you have open, artemys reloads it and marks the changed lines. It can also follow the agent's working directory as it moves around.
+It's built to sit in a pane next to a coding agent in Rex, the terminal multiplexer. When the agent edits a file you have open, artemys reloads it and marks the changed lines. It can also follow the agent's working directory as it moves around. See [Using it with Rex](#using-it-with-rex) to set that up.
 
 ```
   Files   Search         ⇄ │ plan.md   │ main.rs × │                                         ☰
